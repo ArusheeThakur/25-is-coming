@@ -16,10 +16,11 @@ body {
 }
 
 .experience {
+  position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   height: 100svh;
-  min-height: 420px;
+  min-height: 340px;
   background: radial-gradient(ellipse at 51% 54%, #fff3e2 0%, #f8ebdf 63%, #f5efe6 100%);
 }
 
@@ -51,6 +52,7 @@ body {
   position: relative;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
 }
 
 .scene-message {
@@ -62,10 +64,76 @@ body {
 
 @media (max-width: 640px) {
   .experience {
-    grid-template-rows: auto minmax(0, 1fr) 12svh;
+    grid-template-rows: auto minmax(0, 1fr) clamp(2.75rem, 13svh, 6.5rem);
   }
 
   .title {
     padding-top: clamp(1.75rem, 9svh, 4.5rem);
   }
+}
+
+.sound-toggle {
+  position: absolute;
+  right: clamp(0.75rem, 2.6vw, 2rem);
+  bottom: max(0.65rem, env(safe-area-inset-bottom));
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.47rem;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #67483a;
+  background: #f5efe6e8;
+  font: 550 0.81rem/1.2 'Avenir Next', Avenir, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.sound-toggle:hover,
+.sound-toggle:focus-visible {
+  border-color: #c3aa96;
+  background: #fff4e8;
+}
+
+.sound-toggle:focus-visible {
+  outline: 2px solid #a95340;
+  outline-offset: 2px;
+}
+
+.sound-icon {
+  position: relative;
+  width: 15px;
+  height: 14px;
+  flex: none;
+}
+
+.speaker,
+.wave,
+.mute {
+  position: absolute;
+  display: block;
+}
+
+.speaker {
+  inset: 1px 5px 1px 0;
+  background: currentColor;
+  clip-path: polygon(0 33%, 34% 33%, 83% 0, 100% 0, 100% 100%, 83% 100%, 34% 67%, 0 67%);
+}
+
+.wave {
+  inset: 2px 0 2px 7px;
+  border: 1.5px solid transparent;
+  border-right-color: currentColor;
+  border-radius: 50%;
+}
+
+.mute {
+  top: 7px;
+  left: 8px;
+  width: 8px;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(-49deg);
 }

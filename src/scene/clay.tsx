@@ -3,6 +3,7 @@ import {
   CanvasTexture,
   CatmullRomCurve3,
   MeshStandardMaterial,
+  Plane,
   PlaneGeometry,
   RepeatWrapping,
   SphereGeometry,
@@ -95,6 +96,9 @@ function clayGrain() {
 
 const grain = clayGrain()
 const materials = new Map<string, MeshStandardMaterial>()
+export const gardenEdge = 6.22
+const trackEdge = gardenEdge - 0.045
+const gardenClip = [new Plane(new Vector3(0, 0, 1), trackEdge), new Plane(new Vector3(0, 0, -1), trackEdge)]
 
 export function clay(color: string, grainScale = 0.045) {
   const key = color + '/' + grainScale
@@ -107,6 +111,18 @@ export function clay(color: string, grainScale = 0.045) {
       bumpMap: grain.bump,
       bumpScale: grainScale,
     })
+    materials.set(key, material)
+  }
+  return material
+}
+
+function trackClay(color: string) {
+  const key = color + '/track'
+  let material = materials.get(key)
+  if (!material) {
+    material = clay(color).clone()
+    material.clippingPlanes = gardenClip
+    material.clipShadows = true
     materials.set(key, material)
   }
   return material
@@ -174,18 +190,19 @@ export function Lump({ size, color, smoothSurface = false, variant = 0, ...props
   )
 }
 
-export function Block({ size, color, radius, irregular, ...props }: MeshProps & {
+export function Block({ size, color, radius, irregular, clippedTrack = false, ...props }: MeshProps & {
   size: Point
   color: string
   radius?: number
   irregular?: number
+  clippedTrack?: boolean
 }) {
   return (
     <mesh
       castShadow
       receiveShadow
       {...props}
-      material={clay(color)}
+      material={clippedTrack ? trackClay(color) : clay(color)}
       geometry={roundedBox(size, radius, irregular)}
       dispose={null}
     />

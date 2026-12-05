@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { MeshStandardMaterial } from 'three'
 import { Block, Contact, Lump, Strand, clay, palette as p, seeded, type Point } from './clay'
 
@@ -148,7 +149,7 @@ function Lamp({ position, turn = 0 }: { position: Point; turn?: number }) {
           <coneGeometry args={[0.198, 0.155, 12]} />
         </mesh>
         <Lump color="#526975" position-y={0.339} size={[0.059, 0.047, 0.058]} />
-        <pointLight color="#ffa74c" intensity={2.4} distance={2.15} decay={2} position={[0, -0.23, 0.08]} />
+        <pointLight name="garden-lamp-light" color="#ffa74c" intensity={2.4} distance={2.15} decay={2} position={[0, -0.23, 0.08]} />
       </group>
     </group>
   )
@@ -179,19 +180,20 @@ export function GardenSegment({ z, seed }: { z: number; seed: number }) {
         const tileZ = (row - 1) * tileDepth + (random() - 0.5) * 0.036
         const width = tileWidth - 0.026 - random() * 0.027
         const depth = tileDepth - 0.019 - random() * 0.028
-        return <Block key={index} size={[width, 0.20, depth]} radius={0.065} irregular={0.012 + random() * 0.008} color={color}
+        return <Block key={index} size={[width, 0.20, depth]} radius={0.065} irregular={0.012 + random() * 0.008} color={color} clippedTrack
           position={[x, 0.044 + random() * 0.019, tileZ]} rotation={[0, (random() - 0.5) * 0.022, (random() - 0.5) * 0.016]} />
       })}
       {[-1, 1].map((side) => (
         <group key={side}>
-          <Block size={[0.83, 0.17, segmentLength - 0.012]} color={side < 0 ? '#9b985e' : '#a19b5d'} radius={0.082} position={[side * 4.24, 0.054, 0]} />
-          {Array.from({ length: 5 }, (_, i) => (
-            <Tuft key={i} position={[side * (3.81 + random() * 0.59), 0.13, -1.78 + i * 0.87 + random() * 0.32]} scale={0.44 + random() * 0.41} />
-          ))}
+          <Block size={[0.83, 0.17, segmentLength - 0.012]} color={side < 0 ? '#9b985e' : '#a19b5d'} radius={0.082} position={[side * 4.24, 0.054, 0]} clippedTrack />
         </group>
       ))}
     </group>
   )
+}
+
+function MovingDecoration({ z, children }: { z: number; children: ReactNode }) {
+  return <group name="garden-decoration" position-z={z}>{children}</group>
 }
 
 export function Garden() {
@@ -199,32 +201,97 @@ export function Garden() {
     <group name="miniature-garden">
       <Block size={[9.36, 0.38, 12.7]} color="#b7805c" radius={0.155} position={[0, -0.179, 0]} />
       <Block size={[9.22, 0.105, 12.56]} color="#ba865f" radius={0.05} position={[0, -0.01, 0]} />
-      {[-1, 0, 1].map((slot) => <GardenSegment key={slot} z={slot * segmentLength} seed={382 + slot * 189} />)}
-      <Tree position={[-4.12, ground, -2.78]} scale={1.32} turn={0.3} />
-      <Tree position={[4.11, ground, -3.88]} scale={1.17} turn={-0.8} />
-      <Tree position={[-4.22, ground, -5.03]} scale={0.69} turn={1.4} />
-      <Tree position={[4.24, ground, -5.34]} scale={0.77} turn={0.6} />
-      <Lamp position={[-4.20, ground, 2.27]} turn={-0.28} />
-      <Lamp position={[4.27, ground, -1.95]} turn={2.72} />
-      <Fence position={[-4.39, ground, 4.32]} rotation={1.57} scale={1.03} />
-      <Fence position={[4.38, ground, 2.52]} rotation={1.57} scale={1.03} />
-      <Fence position={[4.33, ground, -4.62]} scale={0.87} />
-      <Fence position={[-4.25, ground, -4.52]} scale={0.75} />
-      <Shrub position={[-4.20, ground, 5.67]} scale={1.22} flowers />
-      <Shrub position={[4.13, ground, 5.67]} scale={1.07} flowers />
-      <Shrub position={[-4.19, ground, 0.75]} scale={1} flowers />
-      <Shrub position={[4.17, ground, 0.07]} scale={0.91} flowers />
-      <Shrub position={[-3.96, ground, -3.96]} scale={0.69} />
-      <Shrub position={[4.18, ground, -2.75]} scale={0.76} />
-      <Daisy position={[-3.95, ground, 3.73]} scale={1.07} />
-      <Daisy position={[-3.76, ground, 3.96]} scale={0.72} />
-      <Daisy position={[4.36, ground, 3.85]} scale={0.89} />
-      <Daisy position={[3.91, ground, -4.26]} scale={0.67} />
-      <Daisy position={[-4.37, ground, -1.27]} scale={0.74} />
-      <Stone position={[3.62, ground, 5.07]} scale={1.08} />
-      <Stone position={[-3.60, ground, 4.74]} scale={0.71} />
-      <Stone position={[3.54, ground, -0.72]} scale={0.84} />
-      <Stone position={[-3.64, ground, -3.71]} scale={0.64} />
+      {[-1, 1].map((end) => (
+        <group key={end} position-z={end * 6.22}>
+          <Block size={[7.66, 0.188, 0.246]} color="#c79675" radius={0.055} position-y={0.076} />
+          {[-1, 1].map((side) => (
+            <Block key={side} size={[0.86, 0.161, 0.28]} color={side < 0 ? '#9b985e' : '#a19b5d'} radius={0.060} position={[side * 4.24, 0.070, 0]} />
+          ))}
+        </group>
+      ))}
+      <Shrub position={[-4.24, ground, 5.93]} scale={0.67} flowers />
+      <Shrub position={[4.23, ground, 5.91]} scale={0.58} flowers />
+      {[-2, -1, 0, 1, 2].map((slot) => <GardenSegment key={slot} z={slot * segmentLength} seed={382 + slot * 189} />)}
+      {[-1, 1].flatMap((side) => Array.from({ length: 9 }, (_, index) => (
+        <MovingDecoration key={side * 10 + index} z={-7.1 + index * 1.72 + side * 0.36}>
+          <Tuft position={[side * (3.88 + index % 3 * 0.18), 0.13, 0]} scale={0.5 + index % 3 * 0.12} />
+        </MovingDecoration>
+      )))}
+      <MovingDecoration z={-2.78}>
+        <Tree position={[-4.12, ground, 0]} scale={1.32} turn={0.3} />
+      </MovingDecoration>
+      <MovingDecoration z={-3.88}>
+        <Tree position={[4.11, ground, 0]} scale={1.17} turn={-0.8} />
+      </MovingDecoration>
+      <MovingDecoration z={-5.03}>
+        <Tree position={[-4.22, ground, 0]} scale={0.69} turn={1.4} />
+      </MovingDecoration>
+      <MovingDecoration z={-5.34}>
+        <Tree position={[4.24, ground, 0]} scale={0.77} turn={0.6} />
+      </MovingDecoration>
+      <MovingDecoration z={2.27}>
+        <Lamp position={[-4.20, ground, 0]} turn={-0.28} />
+      </MovingDecoration>
+      <MovingDecoration z={-1.95}>
+        <Lamp position={[4.27, ground, 0]} turn={2.72} />
+      </MovingDecoration>
+      <MovingDecoration z={4.32}>
+        <Fence position={[-4.39, ground, 0]} rotation={1.57} scale={1.03} />
+      </MovingDecoration>
+      <MovingDecoration z={2.52}>
+        <Fence position={[4.38, ground, 0]} rotation={1.57} scale={1.03} />
+      </MovingDecoration>
+      <MovingDecoration z={-4.62}>
+        <Fence position={[4.33, ground, 0]} scale={0.87} />
+      </MovingDecoration>
+      <MovingDecoration z={-4.52}>
+        <Fence position={[-4.25, ground, 0]} scale={0.75} />
+      </MovingDecoration>
+      <MovingDecoration z={5.67}>
+        <Shrub position={[-4.20, ground, 0]} scale={1.22} flowers />
+      </MovingDecoration>
+      <MovingDecoration z={5.67}>
+        <Shrub position={[4.13, ground, 0]} scale={1.07} flowers />
+      </MovingDecoration>
+      <MovingDecoration z={0.75}>
+        <Shrub position={[-4.19, ground, 0]} scale={1} flowers />
+      </MovingDecoration>
+      <MovingDecoration z={0.07}>
+        <Shrub position={[4.17, ground, 0]} scale={0.91} flowers />
+      </MovingDecoration>
+      <MovingDecoration z={-3.96}>
+        <Shrub position={[-3.96, ground, 0]} scale={0.69} />
+      </MovingDecoration>
+      <MovingDecoration z={-2.75}>
+        <Shrub position={[4.18, ground, 0]} scale={0.76} />
+      </MovingDecoration>
+      <MovingDecoration z={3.73}>
+        <Daisy position={[-3.95, ground, 0]} scale={1.07} />
+      </MovingDecoration>
+      <MovingDecoration z={3.96}>
+        <Daisy position={[-3.76, ground, 0]} scale={0.72} />
+      </MovingDecoration>
+      <MovingDecoration z={3.85}>
+        <Daisy position={[4.36, ground, 0]} scale={0.89} />
+      </MovingDecoration>
+      <MovingDecoration z={-4.26}>
+        <Daisy position={[3.91, ground, 0]} scale={0.67} />
+      </MovingDecoration>
+      <MovingDecoration z={-1.27}>
+        <Daisy position={[-4.37, ground, 0]} scale={0.74} />
+      </MovingDecoration>
+      <MovingDecoration z={5.07}>
+        <Stone position={[3.62, ground, 0]} scale={1.08} />
+      </MovingDecoration>
+      <MovingDecoration z={4.74}>
+        <Stone position={[-3.60, ground, 0]} scale={0.71} />
+      </MovingDecoration>
+      <MovingDecoration z={-0.72}>
+        <Stone position={[3.54, ground, 0]} scale={0.84} />
+      </MovingDecoration>
+      <MovingDecoration z={-3.71}>
+        <Stone position={[-3.64, ground, 0]} scale={0.64} />
+      </MovingDecoration>
     </group>
   )
 }

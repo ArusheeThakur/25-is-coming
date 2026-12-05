@@ -1,17 +1,21 @@
-import { lazy, StrictMode, Suspense } from 'react'
+import { lazy, StrictMode, Suspense, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
+import { SoundToggle, useChaseAudio } from './audio/SoundToggle'
 import './style.css'
 
 const Diorama = lazy(() => import('./scene/Diorama'))
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-const root = document.getElementById('root')
-
-if (!root) {
-  throw new Error('Missing application root')
+function subscribeToMotionPreference(update: () => void) {
+  motionPreference.addEventListener('change', update)
+  return () => motionPreference.removeEventListener('change', update)
 }
 
-createRoot(root).render(
-  <StrictMode>
+function App() {
+  const reducedMotion = useSyncExternalStore(subscribeToMotionPreference, () => motionPreference.matches)
+  const sound = useChaseAudio()
+
+  return (
     <main className="experience">
       <header className="title">
         <h1>25 is coming<span>.</span></h1>
@@ -19,9 +23,15 @@ createRoot(root).render(
       </header>
       <div className="scene">
         <Suspense fallback={null}>
-          <Diorama />
+          <Diorama reducedMotion={reducedMotion} playSound={sound.play} />
         </Suspense>
       </div>
+      <SoundToggle enabled={sound.enabled} onToggle={sound.toggle} />
     </main>
-  </StrictMode>,
-)
+  )
+}
+
+const root = document.getElementById('root')
+if (!root) throw new Error('Missing application root')
+
+createRoot(root).render(<StrictMode><App /></StrictMode>)

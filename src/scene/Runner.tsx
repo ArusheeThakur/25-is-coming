@@ -1,9 +1,46 @@
 import { Block, Lump, Plaque, Strand, clay, palette as p, type Point } from './clay'
+import { ExtrudeGeometry, Shape } from 'three'
 
 const fleece = '#e9d2ad'
 const rib = '#d8bd96'
 const thread = '#a8a3a0'
 const hairShades = ['#543427', '#644234', '#4b2d24']
+const blazer = '#555164'
+const lapel = '#6d687a'
+const shirt = '#fff4e6'
+
+export const formalFabric: Record<string, string> = {
+  [fleece]: blazer, [rib]: shirt, [p.denim]: '#4b4b5b', [p.denimLight]: '#585767', [thread]: '#737181',
+}
+
+const lapelShape = new Shape()
+lapelShape.moveTo(0.051, -0.128)
+lapelShape.lineTo(0.106, 0.178)
+lapelShape.quadraticCurveTo(0.122, 0.249, 0.218, 0.259)
+lapelShape.lineTo(0.258, 0.139)
+lapelShape.lineTo(0.190, 0.105)
+lapelShape.lineTo(0.218, 0.071)
+lapelShape.closePath()
+const lapelGeometry = new ExtrudeGeometry(lapelShape, { depth: 0.017, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.011, bevelSegments: 2, steps: 1 })
+
+function OfficeJacket() {
+  return (
+    <group name="runner-office-jacket" visible={false}>
+      <Block size={[0.69, 0.72, 0.48]} position={[0, -0.042, 0]} color={blazer} radius={0.16} />
+      <Block size={[0.26, 0.52, 0.10]} position={[0, 0.017, 0.212]} color={shirt} radius={0.047} />
+      <Block size={[0.23, 0.12, 0.20]} position={[0, 0.301, 0.061]} color={shirt} radius={0.045} />
+      {[-1, 1].map((side) => (
+        <group key={side} scale-x={side}>
+          <mesh geometry={lapelGeometry} material={clay(lapel)} position={[0, 0, 0.247]} castShadow receiveShadow dispose={null} />
+          <Block size={[0.125, 0.024, 0.046]} position={[0.237, -0.12, 0.234]} color="#777184" radius={0.011} />
+        </group>
+      ))}
+      <Block size={[0.071, 0.235, 0.025]} position={[0, 0.106, 0.273]} color="#a65548" radius={0.020} />
+      <Lump size={[0.030, 0.030, 0.014]} position={[0.034, -0.211, 0.259]} color="#b69573" smoothSurface />
+      <Lump size={[0.027, 0.027, 0.014]} position={[0.035, -0.296, 0.236]} color="#b69573" smoothSurface />
+    </group>
+  )
+}
 
 function Hair() {
   const locks: Point[][] = [
@@ -76,10 +113,14 @@ function Face() {
         <group key={side}>
           <Lump size={[0.090, 0.123, 0.087]} color={p.skin} position={[side * 0.425, -0.106, 0.069]} smoothSurface />
           <Lump size={[0.100, 0.066, 0.018]} color={p.blush} position={[side * 0.268, -0.132, 0.326]} rotation-y={side * 0.58} smoothSurface />
-          <Lump size={[0.065, 0.087, 0.022]} color={p.ivory} position={[side * 0.144, 0.036, 0.408]} rotation-y={side * 0.15} smoothSurface />
-          <Lump size={[0.049, 0.069, 0.030]} color="#39241e" position={[side * 0.139 + 0.008, 0.036, 0.429]} rotation-y={side * 0.15} smoothSurface />
-          <Lump size={[0.016, 0.020, 0.007]} color="#fff4dd" position={[side * 0.139 - 0.003, 0.062, 0.457]} smoothSurface />
-          <Strand points={[[side * 0.097, 0.164, 0.402], [side * 0.162, 0.146, 0.400], [side * 0.225, 0.110, 0.375]]} radii={[0.004, 0.025, 0.005]} color={p.hair} />
+          <group name={'runner-eye-' + side} position={[side * 0.144, 0.036, 0.409]}>
+            <Lump size={[0.065, 0.087, 0.022]} color={p.ivory} rotation-y={side * 0.15} smoothSurface />
+            <Lump size={[0.049, 0.069, 0.030]} color="#39241e" position={[-side * 0.005 + 0.008, 0, 0.02]} rotation-y={side * 0.15} smoothSurface />
+            <Lump size={[0.016, 0.020, 0.007]} color="#fff4dd" position={[-side * 0.005 - 0.003, 0.026, 0.048]} smoothSurface />
+          </group>
+          <group name={'runner-brow-' + side} position={[side * 0.162, 0.146, 0.4]}>
+            <Strand points={[[-side * 0.065, 0.018, 0.002], [0, 0, 0], [side * 0.063, -0.036, -0.025]]} radii={[0.004, 0.025, 0.005]} color={p.hair} />
+          </group>
           <Strand points={[[side * 0.181, 0.094, 0.426], [side * 0.207, 0.112, 0.410], [side * 0.222, 0.1, 0.398]]} radii={[0.009, 0.010, 0.002]} color={p.dark} />
           <mesh position={[side * 0.398, -0.225, 0.15]} rotation-y={side * 0.3} material={clay(p.gold)}>
             <torusGeometry args={[0.051, 0.012, 8, 20]} />
@@ -87,10 +128,15 @@ function Face() {
         </group>
       ))}
       <Lump size={[0.062, 0.041, 0.045]} color="#e68e65" position={[0, -0.054, 0.434]} smoothSurface />
-      <Lump size={[0.100, 0.107, 0.031]} color="#b85f49" position={[0.023, -0.200, 0.389]} rotation-z={-0.20} smoothSurface />
-      <Lump size={[0.078, 0.085, 0.016]} color="#5b261e" position={[0.024, -0.203, 0.416]} rotation-z={-0.20} smoothSurface />
-      <Lump size={[0.051, 0.025, 0.014]} color="#eb987e" position={[0.036, -0.246, 0.429]} rotation-z={0.1} smoothSurface />
-      <Lump size={[0.043, 0.016, 0.015]} color={p.ivory} position={[0.010, -0.147, 0.425]} rotation-z={-0.20} smoothSurface />
+      <group name="runner-mouth" position={[0.023, -0.20, 0.389]}>
+        <Lump size={[0.100, 0.107, 0.031]} color="#b85f49" rotation-z={-0.20} smoothSurface />
+        <Lump size={[0.078, 0.085, 0.016]} color="#5b261e" position={[0.001, -0.003, 0.027]} rotation-z={-0.20} smoothSurface />
+        <Lump size={[0.051, 0.025, 0.014]} color="#eb987e" position={[0.013, -0.046, 0.040]} rotation-z={0.1} smoothSurface />
+        <Lump size={[0.043, 0.016, 0.015]} color={p.ivory} position={[-0.013, 0.053, 0.036]} rotation-z={-0.20} smoothSurface />
+      </group>
+      <group name="runner-grimace" visible={false} position={[0.021, -0.201, 0.417]}>
+        <Strand points={[[-0.083, -0.013, -0.013], [-0.036, 0.007, 0.003], [0.020, 0.013, 0.003], [0.083, -0.009, -0.008]]} radii={[0.006, 0.017, 0.019, 0.005]} color="#66372d" />
+      </group>
     </group>
   )
 }
@@ -179,6 +225,7 @@ export function Runner({ position }: { position: Point }) {
       <JeansLeg side={-1} />
       <JeansLeg side={1} />
       <group name="runner-torso" position={[0, 1.12, 0.072]} rotation-x={0.16} rotation-z={-0.09}>
+        <group name="runner-casual-knit">
         <Lump size={[0.344, 0.348, 0.254]} color={fleece} />
         <Lump size={[0.296, 0.087, 0.226]} color={rib} position-y={-0.254} />
         {Array.from({ length: 11 }, (_, i) => {
@@ -190,6 +237,8 @@ export function Runner({ position }: { position: Point }) {
             radii={[0.002, 0.011, 0.011, 0.002]} color="#f1dec0" castShadow={false} />
         ))}
         <Lump size={[0.136, 0.107, 0.116]} color={rib} position={[0, 0.297, 0.043]} />
+        </group>
+        <OfficeJacket />
         <Lump size={[0.100, 0.120, 0.090]} color={p.skin} position={[0, 0.360, 0.054]} smoothSurface />
         <Backpack />
         <Sleeve side={-1} />
@@ -200,7 +249,7 @@ export function Runner({ position }: { position: Point }) {
           <Headphones />
         </group>
       </group>
-      <group position={[-0.20, 2.57, -0.085]} rotation={[-0.075, -0.22, 0.13]}>
+      <group name="runner-plaque" position={[-0.20, 2.57, -0.085]} rotation={[-0.075, -0.22, 0.13]}>
         <Block size={[0.042, 0.40, 0.044]} color={p.wood} position={[0.20, -0.21, -0.019]} radius={0.019} />
         <Plaque label="2002" width={1.16} height={0.51} ink="#874631" />
       </group>
